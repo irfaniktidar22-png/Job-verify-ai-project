@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Users Management</h1>
+        <p class="subtitle">Manage job seekers, recruiters, and moderators on Job Verify AI.</p>
+    </div>
+</div>
+
+<section class="card">
+    <h2>{% if edit_user %}Edit User #{{ edit_user.id }}{% else %}Add New User{% endif %}</h2>
+    <form method="post" action="{% if edit_user %}{{ url_for('edit_user', user_id=edit_user.id) }}{% else %}{{ url_for('users') }}{% endif %}" class="form-grid">
+        <div class="field">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="e.g. Rahim Uddin" value="{{ edit_user.full_name if edit_user else '' }}">
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="e.g. rahim@example.com" value="{{ edit_user.email if edit_user else '' }}">
+        </div>
+
+        <div class="field">
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" name="phone" required placeholder="e.g. 01711-000111" value="{{ edit_user.phone if edit_user else '' }}">
+        </div>
+
+        <div class="field">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" required placeholder="e.g. Dhaka" value="{{ edit_user.location if edit_user else '' }}">
+        </div>
+
+        <div class="field">
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+                {% set current_role = edit_user.role if edit_user else 'Job Seeker' %}
+                <option value="Job Seeker" {% if current_role == 'Job Seeker' %}selected{% endif %}>Job Seeker</option>
+                <option value="Recruiter" {% if current_role == 'Recruiter' %}selected{% endif %}>Recruiter</option>
+                <option value="Moderator" {% if current_role == 'Moderator' %}selected{% endif %}>Moderator</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{% if edit_user %}Update User{% else %}Add User{% endif %}</button>
+            {% if edit_user %}
+                <a href="{{ url_for('users') }}" class="btn btn-secondary">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="toolbar">
+        <h2>All Users ({{ users|length }})</h2>
+        <form method="get" action="{{ url_for('users') }}" class="search-form">
+            <input type="text" name="q" placeholder="Search name, email, phone, location, role..." value="{{ q }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if q %}
+                <a href="{{ url_for('users') }}" class="btn btn-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u.id }}</td>
+                    <td class="strong-cell">{{ u.full_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone }}</td>
+                    <td>{{ u.location }}</td>
+                    <td><span class="badge badge-neutral">{{ u.role }}</span></td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('edit_user', user_id=u.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" class="inline-form" onsubmit="return confirm('Delete this user and their related jobs/reports?');">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-cell">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

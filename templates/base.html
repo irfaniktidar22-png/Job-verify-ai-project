@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Verify AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{{ url_for('users') }}" class="brand">
+                <span class="brand-badge">AI</span>
+                <span>Job Verify AI</span>
+            </a>
+            <nav class="nav-links">
+                <a href="{{ url_for('users') }}" class="nav-link {% if request.endpoint in ['users', 'edit_user'] %}active{% endif %}">Users</a>
+                <a href="{{ url_for('jobs') }}" class="nav-link {% if request.endpoint in ['jobs', 'edit_job'] %}active{% endif %}">Jobs</a>
+                <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint in ['reports', 'edit_report'] %}active{% endif %}">Reports</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
